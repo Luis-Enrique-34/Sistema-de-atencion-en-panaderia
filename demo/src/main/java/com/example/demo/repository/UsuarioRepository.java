@@ -9,11 +9,15 @@ import com.example.demo.model.Usuario;
 
 public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
-    Optional<Usuario> findByCorreo(String correo);
+    Optional<Usuario> findByUsername(String username);
 
-    List<Usuario> findAllByOrderByRolAscNombreAsc();
+    List<Usuario> findAllByOrderByRoleAscNombreAsc();
 
-    boolean existsByCorreo(String correo);
+    boolean existsByUsername(String username);
 
-    boolean existsByCorreoAndIdNot(String correo, Long id);
+    boolean existsByEmail(String email);
+
+    boolean existsByUsernameAndIdNot(String username, Long id);
+
+    boolean existsByEmailAndIdNot(String email, Long id);
 }

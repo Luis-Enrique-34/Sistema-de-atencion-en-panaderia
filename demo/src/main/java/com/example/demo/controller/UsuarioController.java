@@ -59,8 +59,11 @@ public class UsuarioController {
     public String guardar(@Valid @ModelAttribute("usuario") Usuario usuario, BindingResult result,
             Principal principal, RedirectAttributes redirect) {
 
-        if (!result.hasFieldErrors("correo") && usuarioService.correoEnUso(usuario.getCorreo(), usuario.getId())) {
-            result.rejectValue("correo", "duplicado", "Ese correo ya está registrado");
+        if (!result.hasFieldErrors("username") && usuarioService.usernameEnUso(usuario.getUsername(), usuario.getId())) {
+            result.rejectValue("username", "duplicado", "Ese nombre de usuario ya está registrado");
+        }
+        if (!result.hasFieldErrors("email") && usuarioService.emailEnUso(usuario.getEmail(), usuario.getId())) {
+            result.rejectValue("email", "duplicado", "Ese correo electrónico ya está registrado");
         }
 
         String password = usuario.getPassword();
@@ -71,13 +74,13 @@ public class UsuarioController {
             result.rejectValue("password", "corta", "Mínimo 6 caracteres");
         }
 
-        if (usuario.getId() != null && !result.hasFieldErrors("correo")) {
+        if (usuario.getId() != null && !result.hasFieldErrors("username")) {
             Usuario original = usuarioService.obtener(usuario.getId());
-            boolean esMiCuenta = original.getCorreo().equals(principal.getName());
+            boolean esMiCuenta = original.getUsername().equals(principal.getName());
             boolean cambiaAlgoCritico = !usuario.isAdmin() || !usuario.isActivo()
-                    || !usuario.getCorreo().trim().equalsIgnoreCase(original.getCorreo());
+                    || !usuario.getUsername().trim().equals(original.getUsername());
             if (esMiCuenta && cambiaAlgoCritico) {
-                result.reject("cuentaPropia", "En tu propia cuenta no puedes cambiar el rol, el correo ni desactivarte.");
+                result.reject("cuentaPropia", "En tu propia cuenta no puedes cambiar el rol, el nombre de usuario ni desactivarte.");
             }
         }
 

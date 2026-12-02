@@ -9,7 +9,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.example.demo.model.EstadoPedido;
 import com.example.demo.model.Usuario;
@@ -20,17 +19,22 @@ import com.example.demo.services.UsuarioService;
 import jakarta.validation.Valid;
 
 @Controller
-public class InicioController {
+public class AccesoController {
 
     private final UsuarioService usuarioService;
     private final PedidoService pedidoService;
     private final ProductoService productoService;
 
-    public InicioController(UsuarioService usuarioService, PedidoService pedidoService,
+    public AccesoController(UsuarioService usuarioService, PedidoService pedidoService,
             ProductoService productoService) {
         this.usuarioService = usuarioService;
         this.pedidoService = pedidoService;
         this.productoService = productoService;
+    }
+
+    @GetMapping("/")
+    public String inicio() {
+        return "redirect:/menu";
     }
 
     @GetMapping("/login")
@@ -39,17 +43,20 @@ public class InicioController {
     }
 
     @GetMapping("/registro")
-    public String registro(Model model) {
+    public String mostrarRegistro(Model model) {
         model.addAttribute("usuario", new Usuario());
         return "registro";
     }
 
     @PostMapping("/registro")
     public String registrar(@Valid @ModelAttribute("usuario") Usuario usuario, BindingResult result,
-            @RequestParam String confirmar, RedirectAttributes redirect) {
+            @RequestParam String confirmar) {
 
-        if (!result.hasFieldErrors("correo") && usuarioService.correoEnUso(usuario.getCorreo(), null)) {
-            result.rejectValue("correo", "duplicado", "Ese correo ya está registrado");
+        if (!result.hasFieldErrors("username") && usuarioService.usernameEnUso(usuario.getUsername(), null)) {
+            result.rejectValue("username", "duplicado", "Ese nombre de usuario ya está registrado");
+        }
+        if (!result.hasFieldErrors("email") && usuarioService.emailEnUso(usuario.getEmail(), null)) {
+            result.rejectValue("email", "duplicado", "Ese correo electrónico ya está registrado");
         }
         if (usuario.getPassword() == null || usuario.getPassword().length() < 6) {
             result.rejectValue("password", "corta", "La contraseña debe tener al menos 6 caracteres");
@@ -60,29 +67,23 @@ public class InicioController {
             return "registro";
         }
 
-        usuarioService.registrarCliente(usuario);
-        redirect.addFlashAttribute("mensaje", "Cuenta creada. Ya puedes iniciar sesión.");
-        return "redirect:/login";
-    }
-
-    @GetMapping("/")
-    public String raiz() {
-        return "redirect:/menu";
+        usuarioService.registrar(usuario);
+        return "redirect:/login?registrado";
     }
 
     @GetMapping("/menu")
     public String menu(Principal principal, Model model) {
-        Usuario usuario = usuarioService.buscarPorCorreo(principal.getName());
+        Usuario usuario = usuarioService.buscarPorUsername(principal.getName());
 
         if (usuario.isCliente()) {
-            model.addAttribute("totalPedidos", pedidoService.contarDeCliente(usuario.getCorreo()));
+            model.addAttribute("totalPedidos", pedidoService.contarDeCliente(usuario.getUsername()));
         } else {
             model.addAttribute("pendientes", pedidoService.contar(EstadoPedido.PENDIENTE));
             model.addAttribute("enPreparacion", pedidoService.contar(EstadoPedido.EN_PREPARACION));
             model.addAttribute("listos", pedidoService.contar(EstadoPedido.LISTO));
             model.addAttribute("stockBajo", productoService.listarStockBajo());
         }
-        return "inicio";
+        return "menu";
     }
 
     @GetMapping("/acceso-denegado")

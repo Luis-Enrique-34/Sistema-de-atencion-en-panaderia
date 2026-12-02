@@ -39,8 +39,8 @@ public class PedidoService {
     }
 
     @Transactional(readOnly = true)
-    public List<Pedido> listarDeCliente(String correo) {
-        return pedidoRepository.findByClienteCorreoOrderByIdDesc(correo);
+    public List<Pedido> listarDeCliente(String username) {
+        return pedidoRepository.findByClienteUsernameOrderByIdDesc(username);
     }
 
     @Transactional(readOnly = true)
@@ -49,8 +49,8 @@ public class PedidoService {
     }
 
     @Transactional(readOnly = true)
-    public long contarDeCliente(String correo) {
-        return pedidoRepository.countByClienteCorreo(correo);
+    public long contarDeCliente(String username) {
+        return pedidoRepository.countByClienteUsername(username);
     }
 
     @Transactional(readOnly = true)
@@ -60,23 +60,23 @@ public class PedidoService {
     }
 
     @Transactional(readOnly = true)
-    public Pedido obtenerDeCliente(Long id, String correo) {
+    public Pedido obtenerDeCliente(Long id, String username) {
         Pedido pedido = obtener(id);
-        if (!pedido.getCliente().getCorreo().equals(correo)) {
+        if (!pedido.getCliente().getUsername().equals(username)) {
             throw new NegocioException("El pedido N° " + id + " no existe.");
         }
         return pedido;
     }
 
     @Transactional
-    public Pedido crear(String correo, List<Long> productoIds, List<Integer> cantidades,
+    public Pedido crear(String username, List<Long> productoIds, List<Integer> cantidades,
             LocalDate fechaEntrega, String observaciones) {
 
         if (fechaEntrega == null || fechaEntrega.isBefore(LocalDate.now())) {
             throw new NegocioException("Elige una fecha de entrega de hoy en adelante.");
         }
 
-        Usuario cliente = usuarioRepository.findByCorreo(correo)
+        Usuario cliente = usuarioRepository.findByUsername(username)
                 .orElseThrow(() -> new NegocioException("El cliente no existe."));
 
         Pedido pedido = new Pedido();
@@ -135,8 +135,8 @@ public class PedidoService {
     }
 
     @Transactional
-    public void cancelarDeCliente(Long id, String correo) {
-        Pedido pedido = obtenerDeCliente(id, correo);
+    public void cancelarDeCliente(Long id, String username) {
+        Pedido pedido = obtenerDeCliente(id, username);
         if (!pedido.isPendiente()) {
             throw new NegocioException("Solo puedes cancelar pedidos pendientes. Este ya está " + pedido.getEstado().getEtiqueta() + ".");
         }

@@ -1,7 +1,7 @@
-INSERT IGNORE INTO usuarios (id, nombre, correo, password, rol, activo) VALUES
- (1, 'Administrador',  'admin@panaderia.pe',    '$2a$10$3xTY43ITTXVZtGQvX7VlT.LJNxdGQGnV49.QTGQ/TanaEEeoHwqZu', 'ADMIN',    1),
- (2, 'Pedro Panadero', 'panadero@panaderia.pe', '$2a$10$HyYgYKflEYCjWnzn8BTeP.Glo/BZubxHrRolLEblEZFZx/gQlbiHq', 'PANADERO', 1),
- (3, 'María Cliente',  'cliente@panaderia.pe',  '$2a$10$zNRcqF9VQc34AUAa5fQyAOerHWgc77kCBzoWnY5e02Qo1WEhYcUNW', 'CLIENTE',  1);
+INSERT IGNORE INTO usuarios (id, username, email, password, nombre, role, activo) VALUES
+ (1, 'admin',    'admin@panaderia.pe',    '$2a$10$VgCQdgYQcAZYjPmGquFix.ZZ3/6smlUr4SqG5EgYoPgVTrKIDxRUG', 'Administrador',  'ADMIN',    1),
+ (2, 'panadero', 'panadero@panaderia.pe', '$2a$10$niy7xmooBf3dTdTUwpzrROE9aPBYLoqx7Pc4uC/MGd3hNFNIHELxC', 'Pedro Panadero', 'PANADERO', 1),
+ (3, 'cliente',  'cliente@panaderia.pe',  '$2a$10$/MQ1UZhXTu9a5mV9l1qdCeq7HE2w7wdTeNzfTm/RG2yx6.XCMlkzC', 'María Cliente',  'CLIENTE',  1);
 
 INSERT IGNORE INTO categorias (id, nombre, descripcion) VALUES
  (1, 'Panes salados', 'Panes del día para el desayuno'),

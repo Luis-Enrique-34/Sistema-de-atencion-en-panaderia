@@ -8,28 +8,27 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
-public class SeguridadConfig {
+public class SecurityConfig {
 
     @Bean
-    public PasswordEncoder passwordEncoder() {
+    PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
     @Bean
-    public SecurityFilterChain filtroDeSeguridad(HttpSecurity http) throws Exception {
+    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                .authorizeHttpRequests(acceso -> acceso
+                .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/login", "/registro", "/css/**", "/error").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/productos/**", "/pedidos/**").hasAnyRole("ADMIN", "PANADERO")
                         .requestMatchers("/tienda/**").hasRole("CLIENTE")
                         .anyRequest().authenticated())
-                .formLogin(login -> login
+                .formLogin(form -> form
                         .loginPage("/login")
-                        .usernameParameter("correo")
                         .defaultSuccessUrl("/menu", true)
                         .permitAll())
-                .logout(salida -> salida
+                .logout(logout -> logout
                         .logoutSuccessUrl("/login?logout")
                         .permitAll())
                 .exceptionHandling(error -> error

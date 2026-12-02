@@ -22,6 +22,6 @@ public class UsuarioActualAdvice {
         if (principal == null) {
             return null;
         }
-        return usuarioRepository.findByCorreo(principal.getName()).orElse(null);
+        return usuarioRepository.findByUsername(principal.getName()).orElse(null);
     }
 }

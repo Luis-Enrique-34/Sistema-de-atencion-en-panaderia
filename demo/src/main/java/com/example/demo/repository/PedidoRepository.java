@@ -18,14 +18,14 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
     List<Pedido> findByEstadoOrderByIdDesc(EstadoPedido estado);
 
     @EntityGraph(attributePaths = {"cliente", "detalles", "detalles.producto"})
-    List<Pedido> findByClienteCorreoOrderByIdDesc(String correo);
+    List<Pedido> findByClienteUsernameOrderByIdDesc(String username);
 
     @EntityGraph(attributePaths = {"cliente", "detalles", "detalles.producto"})
     Optional<Pedido> findConDetallesById(Long id);
 
     long countByEstado(EstadoPedido estado);
 
-    long countByClienteCorreo(String correo);
+    long countByClienteUsername(String username);
 
     boolean existsByClienteId(Long clienteId);
 }

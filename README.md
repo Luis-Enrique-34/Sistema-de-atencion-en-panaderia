@@ -18,7 +18,7 @@ El cliente arma su pedido **mezclando varios tipos de pan**. El panadero lo prep
 
 Al arrancar, Spring Boot hace lo siguiente sin que tengas que tocar nada:
 
-- crea la base de datos **`panaderia_db`** (parámetro `createDatabaseIfNotExist=true`);
+- crea la base de datos **`bd_panaderia`** (parámetro `createDatabaseIfNotExist=true`);
 - ejecuta el script **`schema.sql`**, que crea las **5 tablas** (`CREATE TABLE IF NOT EXISTS`);
 - ejecuta el script **`data.sql`**, que carga usuarios, categorías y panes de ejemplo (`INSERT IGNORE`, no duplica).
 
@@ -28,11 +28,13 @@ Esto lo activa `spring.sql.init.mode=always`. Hibernate **no** crea tablas (`spr
 
 ### Usuarios de prueba
 
-| Perfil | Correo | Contraseña |
-|---|---|---|
-| Administrador | admin@panaderia.pe | admin123 |
-| Panadero | panadero@panaderia.pe | panadero123 |
-| Cliente | cliente@panaderia.pe | cliente123 |
+Se ingresa con el **nombre de usuario** (igual que en el proyecto base del curso).
+
+| Perfil | Usuario | Contraseña | Correo |
+|---|---|---|---|
+| Administrador | admin | admin123 | admin@panaderia.pe |
+| Panadero | panadero | panadero123 | panadero@panaderia.pe |
+| Cliente | cliente | cliente123 | cliente@panaderia.pe |
 
 Cualquier persona también puede crear su propia cuenta de **cliente** desde la opción "Crea tu cuenta" del login.
 
@@ -61,7 +63,7 @@ demo/
         └── templates/             → vistas Thymeleaf (HTML)
             ├── fragments/         → menú, cabecera y alertas reutilizables
             ├── usuarios/  categorias/  productos/  pedidos/  tienda/
-            └── login, registro, inicio, acceso-denegado, error
+            └── login, registro, menu, acceso-denegado, error
 ```
 
 El proyecto sigue el patrón **MVC en capas**:
@@ -89,10 +91,11 @@ erDiagram
     CATEGORIAS ||--o{ PRODUCTOS : "agrupa"
 
     USUARIOS { bigint id PK
-        varchar nombre
-        varchar correo UK
+        varchar username UK
+        varchar email UK
         varchar password
-        varchar rol
+        varchar nombre
+        varchar role
         bit activo }
     CATEGORIAS { bigint id PK
         varchar nombre UK }
@@ -117,11 +120,71 @@ erDiagram
 
 | Tabla | Para qué sirve | Relación JPA |
 |---|---|---|
-| `usuarios` | Cuentas del sistema con su **rol** (ADMIN, PANADERO, CLIENTE) | — |
+| `usuarios` | Cuentas del sistema: `username`, `email`, `password` y su **`role`** (ADMIN, PANADERO, CLIENTE) | — |
 | `categorias` | Agrupa los panes (salados, dulces, integrales, especiales) | — |
 | `productos` | Tipos de pan con precio y stock | `@ManyToOne` → categoría |
 | `pedidos` | Cabecera del pedido: cliente, fechas, estado y total | `@ManyToOne` → usuario |
 | `detalle_pedidos` | Cada pan de la **mezcla** con su cantidad y subtotal | `@ManyToOne` → pedido y producto |
+
+### Diccionario de datos (tabla por tabla)
+
+Cada columna de la base está unida a un atributo Java con `@Column(name = "...")` o `@JoinColumn(name = "...")`, igual que en el proyecto base del curso.
+
+**1. `usuarios`** → `model/Usuario.java`
+
+| Columna | Tipo SQL | Nulo | Clave | Atributo Java | Descripción |
+|---|---|:-:|:-:|---|---|
+| `id` | BIGINT AUTO_INCREMENT | No | PK | `Long id` | Identificador |
+| `username` | VARCHAR(50) | No | UNIQUE | `String username` | Nombre de usuario para iniciar sesión |
+| `email` | VARCHAR(120) | No | UNIQUE | `String email` | Correo electrónico |
+| `password` | VARCHAR(255) | No | | `String password` | Contraseña cifrada con BCrypt |
+| `nombre` | VARCHAR(100) | No | | `String nombre` | Nombre completo |
+| `telefono` | VARCHAR(9) | Sí | | `String telefono` | Celular |
+| `direccion` | VARCHAR(150) | Sí | | `String direccion` | Dirección de entrega |
+| `role` | VARCHAR(20) | No | | `Rol role` | `ADMIN`, `PANADERO` o `CLIENTE` |
+| `activo` | BIT(1) | No | | `boolean activo` | 1 = puede entrar, 0 = bloqueado |
+
+**2. `categorias`** → `model/Categoria.java`
+
+| Columna | Tipo SQL | Nulo | Clave | Atributo Java | Descripción |
+|---|---|:-:|:-:|---|---|
+| `id` | BIGINT AUTO_INCREMENT | No | PK | `Long id` | Identificador |
+| `nombre` | VARCHAR(60) | No | UNIQUE | `String nombre` | Panes salados, dulces, integrales… |
+| `descripcion` | VARCHAR(150) | Sí | | `String descripcion` | Detalle de la categoría |
+
+**3. `productos`** → `model/Producto.java`
+
+| Columna | Tipo SQL | Nulo | Clave | Atributo Java | Descripción |
+|---|---|:-:|:-:|---|---|
+| `id` | BIGINT AUTO_INCREMENT | No | PK | `Long id` | Identificador |
+| `nombre` | VARCHAR(80) | No | UNIQUE | `String nombre` | Tipo de pan |
+| `categoria_id` | BIGINT | No | FK → `categorias.id` | `Categoria categoria` | Categoría del pan |
+| `precio` | DECIMAL(8,2) | No | | `BigDecimal precio` | Precio por unidad |
+| `stock` | INT | No | | `Integer stock` | Unidades disponibles |
+| `descripcion` | VARCHAR(255) | Sí | | `String descripcion` | Detalle del pan |
+
+**4. `pedidos`** → `model/Pedido.java`
+
+| Columna | Tipo SQL | Nulo | Clave | Atributo Java | Descripción |
+|---|---|:-:|:-:|---|---|
+| `id` | BIGINT AUTO_INCREMENT | No | PK | `Long id` | Número de pedido |
+| `cliente_id` | BIGINT | No | FK → `usuarios.id` | `Usuario cliente` | Cliente que hizo el pedido |
+| `fecha` | DATETIME(6) | No | | `LocalDateTime fecha` | Fecha y hora del pedido |
+| `fecha_entrega` | DATE | No | | `LocalDate fechaEntrega` | Día de entrega solicitado |
+| `estado` | VARCHAR(20) | No | | `EstadoPedido estado` | PENDIENTE, EN_PREPARACION, LISTO, ENTREGADO, CANCELADO |
+| `total` | DECIMAL(10,2) | No | | `BigDecimal total` | Suma de los subtotales |
+| `observaciones` | VARCHAR(255) | Sí | | `String observaciones` | Indicaciones del cliente |
+
+**5. `detalle_pedidos`** → `model/DetallePedido.java`
+
+| Columna | Tipo SQL | Nulo | Clave | Atributo Java | Descripción |
+|---|---|:-:|:-:|---|---|
+| `id` | BIGINT AUTO_INCREMENT | No | PK | `Long id` | Identificador |
+| `pedido_id` | BIGINT | No | FK → `pedidos.id` | `Pedido pedido` | Pedido al que pertenece |
+| `producto_id` | BIGINT | No | FK → `productos.id` | `Producto producto` | Pan elegido |
+| `cantidad` | INT | No | | `Integer cantidad` | Unidades de ese pan |
+| `precio_unitario` | DECIMAL(10,2) | No | | `BigDecimal precioUnitario` | Precio al momento de pedir |
+| `subtotal` | DECIMAL(10,2) | No | | `BigDecimal subtotal` | cantidad × precio_unitario |
 
 **La "mezcla de panes"** se resuelve con la relación **pedido → detalle**: un pedido tiene varias líneas de detalle, una por cada tipo de pan elegido. Así se modela una relación muchos a muchos entre pedidos y productos.
 
@@ -188,9 +251,10 @@ PENDIENTE → EN PREPARACIÓN → LISTO → ENTREGADO
 - CRUD completo de usuarios, categorías y productos.
 
 ### Unidad 4 — Spring Security
-- **Autenticación** con formulario de login propio (`security/SeguridadConfig` → `formLogin`, que redirige a `/menu`).
+- **Autenticación** con formulario de login propio (`security/SecurityConfig` → `formLogin`, que redirige a `/menu`).
 - **Autorización por roles** con `hasRole` y `hasAnyRole` sobre las rutas.
-- `UserDetailsService` propio (`security/UsuarioDetallesService`) que busca al usuario por su correo en la base de datos.
+- `UserDetailsService` propio (`security/CustomUserDetailsService`) que busca al usuario por su `username` en la base de datos.
+- Vistas según el rol con `thymeleaf-extras-springsecurity6`: `sec:authorize="hasRole('ADMIN')"` y `sec:authentication="name"`.
 - **Contraseñas cifradas con BCrypt**: nunca se guardan en texto plano.
 - **Protección CSRF**: Thymeleaf agrega el token automáticamente en los formularios `POST`.
 - Cierre de sesión (`/logout` → `/login?logout`), página de acceso denegado y cuentas activas o inactivas.
@@ -205,4 +269,22 @@ PENDIENTE → EN PREPARACIÓN → LISTO → ENTREGADO
 - El cliente solo puede cancelar pedidos **pendientes**. El personal puede cancelar pedidos pendientes o en preparación.
 - Un cliente **solo puede ver sus propios pedidos**.
 - No se puede eliminar una categoría que tenga panes, ni un pan que ya esté en pedidos, ni un usuario con pedidos (se desactiva en su lugar).
-- El administrador no puede quitarse su propio rol, cambiar su correo, desactivarse ni eliminarse.
+- El administrador no puede quitarse su propio rol, cambiar su nombre de usuario, desactivarse ni eliminarse.
+
+---
+
+## 8. Relación con el proyecto base del curso (demo 6)
+
+El proyecto parte de la misma estructura que el ejemplo visto en clase y la amplía con los módulos de la panadería.
+
+| Proyecto base (demo 6) | Este proyecto | Qué se agregó |
+|---|---|---|
+| `security/SecurityConfig.java` | `security/SecurityConfig.java` | Permisos por rol (`hasRole`) y página de acceso denegado |
+| `security/CustomUserDetailsService.java` | `security/CustomUserDetailsService.java` | Usa el `role` real de la tabla y bloquea cuentas inactivas |
+| `controller/AccesoController.java` (`/login`, `/registro`, `/menu`) | `controller/AccesoController.java` | Validaciones del registro y menú según el perfil |
+| `model/Usuario.java` (`username`, `email`, `password`, `role`) | `model/Usuario.java` | `nombre`, `telefono`, `direccion`, `activo` y 3 roles |
+| `repository/UsuarioRepository.java` | `repository/UsuarioRepository.java` | Búsquedas para validar duplicados al editar |
+| `services/UsuarioService.java` | `services/UsuarioService.java` | CRUD completo de usuarios |
+| `templates/login.html`, `registro.html`, `menu.html` | Las mismas vistas | Diseño con Bootstrap y menú por perfil |
+| — | `categorias`, `productos`, `pedidos`, `detalle_pedidos` | Módulos propios de la panadería |
+| `ddl-auto=update` | `schema.sql` + `data.sql` | Las tablas se crean con script |

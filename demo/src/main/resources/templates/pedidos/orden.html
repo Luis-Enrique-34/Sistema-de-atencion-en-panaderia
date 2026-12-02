@@ -22,7 +22,8 @@
             <div class="row small mb-3">
                 <div class="col-sm-6">
                     <div><strong>Cliente:</strong> <span th:text="${pedido.cliente.nombre}"></span></div>
-                    <div><strong>Correo:</strong> <span th:text="${pedido.cliente.correo}"></span></div>
+                    <div><strong>Usuario:</strong> <span th:text="${pedido.cliente.username}"></span></div>
+                    <div><strong>Correo:</strong> <span th:text="${pedido.cliente.email}"></span></div>
                     <div th:if="${pedido.cliente.telefono}"><strong>Celular:</strong> <span th:text="${pedido.cliente.telefono}"></span></div>
                 </div>
                 <div class="col-sm-6 text-sm-end">

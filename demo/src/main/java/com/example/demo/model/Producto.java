@@ -11,11 +11,12 @@ public class Producto {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
     private Long id;
 
     @NotBlank(message = "El nombre es obligatorio")
     @Size(max = 80, message = "Máximo 80 caracteres")
-    @Column(nullable = false, unique = true, length = 80)
+    @Column(name = "nombre", nullable = false, unique = true, length = 80)
     private String nombre;
 
     @ManyToOne(optional = false)
@@ -25,15 +26,16 @@ public class Producto {
     @NotNull(message = "El precio es obligatorio")
     @DecimalMin(value = "0.10", message = "El precio mínimo es S/ 0.10")
     @Digits(integer = 6, fraction = 2, message = "Máximo 2 decimales")
-    @Column(nullable = false, precision = 8, scale = 2)
+    @Column(name = "precio", nullable = false, precision = 8, scale = 2)
     private BigDecimal precio;
 
     @NotNull(message = "El stock es obligatorio")
     @Min(value = 0, message = "El stock no puede ser negativo")
-    @Column(nullable = false)
+    @Column(name = "stock", nullable = false)
     private Integer stock;
 
     @Size(max = 255, message = "Máximo 255 caracteres")
+    @Column(name = "descripcion", length = 255)
     private String descripcion;
 
     public Producto() {

@@ -1,11 +1,12 @@
 CREATE TABLE IF NOT EXISTS usuarios (
   id         BIGINT AUTO_INCREMENT PRIMARY KEY,
-  nombre     VARCHAR(100) NOT NULL,
-  correo     VARCHAR(120) NOT NULL UNIQUE,
+  username   VARCHAR(50)  NOT NULL UNIQUE,
+  email      VARCHAR(120) NOT NULL UNIQUE,
   password   VARCHAR(255) NOT NULL,
+  nombre     VARCHAR(100) NOT NULL,
   telefono   VARCHAR(9)   NULL,
   direccion  VARCHAR(150) NULL,
-  rol        VARCHAR(20)  NOT NULL,
+  role       VARCHAR(20)  NOT NULL,
   activo     BIT(1)       NOT NULL
 ) ENGINE=InnoDB;
 

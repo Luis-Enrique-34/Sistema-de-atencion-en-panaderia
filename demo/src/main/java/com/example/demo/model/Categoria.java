@@ -10,15 +10,16 @@ public class Categoria {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
     private Long id;
 
     @NotBlank(message = "El nombre es obligatorio")
     @Size(max = 60, message = "Máximo 60 caracteres")
-    @Column(nullable = false, unique = true, length = 60)
+    @Column(name = "nombre", nullable = false, unique = true, length = 60)
     private String nombre;
 
     @Size(max = 150, message = "Máximo 150 caracteres")
-    @Column(length = 150)
+    @Column(name = "descripcion", length = 150)
     private String descripcion;
 
     public Categoria() {

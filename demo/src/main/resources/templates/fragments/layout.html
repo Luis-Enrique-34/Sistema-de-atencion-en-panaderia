@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
 <head th:fragment="head(titulo)">
     <meta charset="UTF-8">
@@ -17,12 +17,12 @@
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal">
             <span class="navbar-toggler-icon"></span>
         </button>
-        <div id="menuPrincipal" class="collapse navbar-collapse" th:if="${usuarioActual != null}">
+        <div id="menuPrincipal" class="collapse navbar-collapse" sec:authorize="isAuthenticated()">
             <ul class="navbar-nav me-auto">
                 <li class="nav-item">
                     <a class="nav-link" th:classappend="${activo == 'inicio'} ? 'active'" th:href="@{/menu}">Menú</a>
                 </li>
-                <th:block th:if="${usuarioActual.admin}">
+                <th:block sec:authorize="hasRole('ADMIN')">
                     <li class="nav-item">
                         <a class="nav-link" th:classappend="${activo == 'usuarios'} ? 'active'" th:href="@{/admin/usuarios}">Usuarios</a>
                     </li>
@@ -30,7 +30,7 @@
                         <a class="nav-link" th:classappend="${activo == 'categorias'} ? 'active'" th:href="@{/admin/categorias}">Categorías</a>
                     </li>
                 </th:block>
-                <th:block th:unless="${usuarioActual.cliente}">
+                <th:block sec:authorize="hasAnyRole('ADMIN', 'PANADERO')">
                     <li class="nav-item">
                         <a class="nav-link" th:classappend="${activo == 'productos'} ? 'active'" th:href="@{/productos}">Productos</a>
                     </li>
@@ -38,7 +38,7 @@
                         <a class="nav-link" th:classappend="${activo == 'pedidos'} ? 'active'" th:href="@{/pedidos}">Pedidos</a>
                     </li>
                 </th:block>
-                <th:block th:if="${usuarioActual.cliente}">
+                <th:block sec:authorize="hasRole('CLIENTE')">
                     <li class="nav-item">
                         <a class="nav-link" th:classappend="${activo == 'nuevo'} ? 'active'" th:href="@{/tienda/nuevo-pedido}">Nuevo pedido</a>
                     </li>
@@ -48,8 +48,8 @@
                 </th:block>
             </ul>
             <div class="d-flex align-items-center gap-2 text-white">
-                <span th:text="${usuarioActual.nombre}"></span>
-                <span class="badge text-bg-light" th:text="${usuarioActual.rol.etiqueta}"></span>
+                <span th:text="${usuarioActual != null} ? ${usuarioActual.nombre} : ${#authentication.name}"></span>
+                <span class="badge text-bg-light" th:if="${usuarioActual != null}" th:text="${usuarioActual.role.etiqueta}"></span>
                 <form th:action="@{/logout}" method="post" class="m-0">
                     <button class="btn btn-sm btn-outline-light" type="submit">Salir</button>
                 </form>

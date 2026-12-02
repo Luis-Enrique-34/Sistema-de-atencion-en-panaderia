@@ -10,22 +10,22 @@ import com.example.demo.model.Usuario;
 import com.example.demo.repository.UsuarioRepository;
 
 @Service
-public class UsuarioDetallesService implements UserDetailsService {
+public class CustomUserDetailsService implements UserDetailsService {
 
-    private final UsuarioRepository usuarioRepository;
+    private final UsuarioRepository repository;
 
-    public UsuarioDetallesService(UsuarioRepository usuarioRepository) {
-        this.usuarioRepository = usuarioRepository;
+    public CustomUserDetailsService(UsuarioRepository repository) {
+        this.repository = repository;
     }
 
     @Override
-    public UserDetails loadUserByUsername(String correo) throws UsernameNotFoundException {
-        Usuario usuario = usuarioRepository.findByCorreo(correo.trim().toLowerCase())
+    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+        Usuario usuario = repository.findByUsername(username.trim())
                 .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado"));
 
-        return User.withUsername(usuario.getCorreo())
+        return User.withUsername(usuario.getUsername())
                 .password(usuario.getPassword())
-                .roles(usuario.getRol().name())
+                .roles(usuario.getRole().name())
                 .disabled(!usuario.isActivo())
                 .build();
     }

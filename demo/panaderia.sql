@@ -1,14 +1,15 @@
-CREATE DATABASE IF NOT EXISTS panaderia_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE panaderia_db;
+CREATE DATABASE IF NOT EXISTS bd_panaderia CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE bd_panaderia;
 
 CREATE TABLE IF NOT EXISTS usuarios (
   id         BIGINT AUTO_INCREMENT PRIMARY KEY,
-  nombre     VARCHAR(100) NOT NULL,
-  correo     VARCHAR(120) NOT NULL UNIQUE,
+  username   VARCHAR(50)  NOT NULL UNIQUE,
+  email      VARCHAR(120) NOT NULL UNIQUE,
   password   VARCHAR(255) NOT NULL,
+  nombre     VARCHAR(100) NOT NULL,
   telefono   VARCHAR(9)   NULL,
   direccion  VARCHAR(150) NULL,
-  rol        VARCHAR(20)  NOT NULL,
+  role       VARCHAR(20)  NOT NULL,
   activo     BIT(1)       NOT NULL
 ) ENGINE=InnoDB;
 
@@ -50,10 +51,10 @@ CREATE TABLE IF NOT EXISTS detalle_pedidos (
   CONSTRAINT fk_detalle_producto FOREIGN KEY (producto_id) REFERENCES productos(id)
 ) ENGINE=InnoDB;
 
-INSERT IGNORE INTO usuarios (id, nombre, correo, password, rol, activo) VALUES
- (1, 'Administrador',  'admin@panaderia.pe',    '$2a$10$3xTY43ITTXVZtGQvX7VlT.LJNxdGQGnV49.QTGQ/TanaEEeoHwqZu', 'ADMIN',    1),
- (2, 'Pedro Panadero', 'panadero@panaderia.pe', '$2a$10$HyYgYKflEYCjWnzn8BTeP.Glo/BZubxHrRolLEblEZFZx/gQlbiHq', 'PANADERO', 1),
- (3, 'María Cliente',  'cliente@panaderia.pe',  '$2a$10$zNRcqF9VQc34AUAa5fQyAOerHWgc77kCBzoWnY5e02Qo1WEhYcUNW', 'CLIENTE',  1);
+INSERT IGNORE INTO usuarios (id, username, email, password, nombre, role, activo) VALUES
+ (1, 'admin',    'admin@panaderia.pe',    '$2a$10$VgCQdgYQcAZYjPmGquFix.ZZ3/6smlUr4SqG5EgYoPgVTrKIDxRUG', 'Administrador',  'ADMIN',    1),
+ (2, 'panadero', 'panadero@panaderia.pe', '$2a$10$niy7xmooBf3dTdTUwpzrROE9aPBYLoqx7Pc4uC/MGd3hNFNIHELxC', 'Pedro Panadero', 'PANADERO', 1),
+ (3, 'cliente',  'cliente@panaderia.pe',  '$2a$10$/MQ1UZhXTu9a5mV9l1qdCeq7HE2w7wdTeNzfTm/RG2yx6.XCMlkzC', 'María Cliente',  'CLIENTE',  1);
 
 INSERT IGNORE INTO categorias (id, nombre, descripcion) VALUES
  (1, 'Panes salados', 'Panes del día para el desayuno'),

@@ -14,46 +14,55 @@ import com.example.demo.repository.UsuarioRepository;
 @Service
 public class UsuarioService {
 
-    private final UsuarioRepository usuarioRepository;
+    private final UsuarioRepository repository;
     private final PedidoRepository pedidoRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public UsuarioService(UsuarioRepository usuarioRepository, PedidoRepository pedidoRepository,
+    public UsuarioService(UsuarioRepository repository, PedidoRepository pedidoRepository,
             PasswordEncoder passwordEncoder) {
-        this.usuarioRepository = usuarioRepository;
+        this.repository = repository;
         this.pedidoRepository = pedidoRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
     @Transactional(readOnly = true)
     public List<Usuario> listar() {
-        return usuarioRepository.findAllByOrderByRolAscNombreAsc();
+        return repository.findAllByOrderByRoleAscNombreAsc();
     }
 
     @Transactional(readOnly = true)
     public Usuario obtener(Long id) {
-        return usuarioRepository.findById(id)
+        return repository.findById(id)
                 .orElseThrow(() -> new NegocioException("El usuario no existe."));
     }
 
     @Transactional(readOnly = true)
-    public Usuario buscarPorCorreo(String correo) {
-        return usuarioRepository.findByCorreo(correo)
+    public Usuario buscarPorUsername(String username) {
+        return repository.findByUsername(username)
                 .orElseThrow(() -> new NegocioException("El usuario no existe."));
     }
 
     @Transactional(readOnly = true)
-    public boolean correoEnUso(String correo, Long id) {
-        String limpio = correo.trim().toLowerCase();
+    public boolean usernameEnUso(String username, Long id) {
+        String limpio = username.trim();
         return id == null
-                ? usuarioRepository.existsByCorreo(limpio)
-                : usuarioRepository.existsByCorreoAndIdNot(limpio, id);
+                ? repository.existsByUsername(limpio)
+                : repository.existsByUsernameAndIdNot(limpio, id);
+    }
+
+    @Transactional(readOnly = true)
+    public boolean emailEnUso(String email, Long id) {
+        String limpio = email.trim().toLowerCase();
+        return id == null
+                ? repository.existsByEmail(limpio)
+                : repository.existsByEmailAndIdNot(limpio, id);
     }
 
     @Transactional
     public Usuario guardar(Usuario usuario) {
+        usuario.setUsername(usuario.getUsername().trim());
+        usuario.setEmail(usuario.getEmail().trim().toLowerCase());
         usuario.setNombre(usuario.getNombre().trim());
-        usuario.setCorreo(usuario.getCorreo().trim().toLowerCase());
 
         if (usuario.getPassword() == null || usuario.getPassword().isBlank()) {
             if (usuario.getId() == null) {
@@ -70,35 +79,35 @@ public class UsuarioService {
         if (usuario.getDireccion() != null && usuario.getDireccion().isBlank()) {
             usuario.setDireccion(null);
         }
-        return usuarioRepository.save(usuario);
+        return repository.save(usuario);
     }
 
     @Transactional
-    public Usuario registrarCliente(Usuario usuario) {
+    public Usuario registrar(Usuario usuario) {
         usuario.setId(null);
-        usuario.setRol(Rol.CLIENTE);
+        usuario.setRole(Rol.CLIENTE);
         usuario.setActivo(true);
         return guardar(usuario);
     }
 
     @Transactional
-    public void cambiarEstado(Long id, String correoActual) {
+    public void cambiarEstado(Long id, String usernameActual) {
         Usuario usuario = obtener(id);
-        if (usuario.getCorreo().equals(correoActual)) {
+        if (usuario.getUsername().equals(usernameActual)) {
             throw new NegocioException("No puedes desactivar tu propia cuenta.");
         }
         usuario.setActivo(!usuario.isActivo());
     }
 
     @Transactional
-    public void eliminar(Long id, String correoActual) {
+    public void eliminar(Long id, String usernameActual) {
         Usuario usuario = obtener(id);
-        if (usuario.getCorreo().equals(correoActual)) {
+        if (usuario.getUsername().equals(usernameActual)) {
             throw new NegocioException("No puedes eliminar tu propia cuenta.");
         }
         if (pedidoRepository.existsByClienteId(id)) {
             throw new NegocioException(usuario.getNombre() + " tiene pedidos registrados. Desactívalo en lugar de eliminarlo.");
         }
-        usuarioRepository.delete(usuario);
+        repository.delete(usuario);
     }
 }
